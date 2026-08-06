@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Untuk Kamu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+
+  /* =========================================================
+     ============  BAGIAN YANG PERLU KAMU EDIT  ================
+     =========================================================
+     Ganti isi di bawah ini sesuai ceritamu.
+     - "title"   : judul kecil di atas foto (boleh nama, tanggal, dsb)
+     - "caption" : teks/pesan di halaman itu
+     - "photo"   : nama file foto (taruh fotonya di folder yang sama
+                   dengan file index.html ini, lalu tulis nama filenya)
+     - "song"    : nama file lagu mp3 (taruh di folder yang sama juga).
+                   Boleh dikosongkan "" kalau halaman itu tidak pakai lagu.
+     - "songLabel": nama lagu yang ditampilkan di layar
+  ========================================================== */
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<!-- ============ HALAMAN AWAL (SAMPUL) ============ -->
+<section id="cover" class="screen active">
+  <div class="cover-inner">
+    <p class="eyebrow">sebuah kenangan, untuk kamu</p>
+    <h1 class="cover-title">Sebelum Aku<br>Pergi</h1>
+    <p class="cover-sub">Ada beberapa hal yang ingin kusimpan,<br>sebelum semuanya jadi kenangan.</p>
+    <button id="startBtn" class="btn-ghost">Ketuk untuk membuka ↴</button>
+  </div>
+</section>
+
+<!-- ============ HALAMAN ISI (DIBUAT OTOMATIS DARI KONFIGURASI) ============ -->
+<section id="pageScreen" class="screen">
+  <div class="page-frame">
+    <div class="polaroid">
+      <img id="pagePhoto" src="" alt="foto kenangan">
+      <div class="tape tape-left"></div>
+      <div class="tape tape-right"></div>
+    </div>
+    <div class="page-text">
+      <p id="pageTitle" class="page-title"></p>
+      <p id="pageCaption" class="page-caption"></p>
+      <div id="songRow" class="song-row">
+        <button id="playBtn" class="play-btn" aria-label="putar lagu">▶</button>
+        <span id="songLabel" class="song-label"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <div id="dots" class="dots"></div>
+    <button id="nextBtn" class="btn-solid">Lanjut →</button>
+  </div>
+</section>
+
+<!-- ============ HALAMAN PENUTUP ============ -->
+<section id="finalScreen" class="screen">
+  <div class="cover-inner">
+    <p class="eyebrow">halaman terakhir</p>
+    <h1 class="cover-title final-title">Selamat<br>Tinggal</h1>
+    <p id="finalMessage" class="final-message">
+      Terima kasih untuk setiap waktu yang pernah kita punya.
+      Aku menyimpan semuanya dengan baik, dan aku harap kamu
+      selalu baik-baik saja, di manapun langkahmu nanti.
+    </p>
+    <p class="final-signoff">— dengan sayang</p>
+  </div>
+</section>
+
+<audio id="audioPlayer" loop></audio>
+
+<script>
+/* =========================================================
+   ISI SEMUA HALAMAN DI SINI. Boleh tambah / kurangi halaman,
+   tinggal copy salah satu blok { ... } lalu ubah isinya.
+   ========================================================= */
+/* Satu lagu untuk semua halaman. Taruh file mp3-nya di folder yang sama
+   dengan index.html, lalu tulis nama filenya di "song" di bawah ini. */
+const backgroundSong = {
+  song: "lagu.mp3",
+  songLabel: "Lagu untuk kita"
+};
+
+const pages = [
+  {
+    title: "Awal cerita kita",
+    caption: "Aku masih ingat waktu pertama kali kita ketemu. Aku sangat terpesona akan kecantikan mu yang luar biasa itu, aku langsung jatuh cinta setelah melihat dirimu secara langsung. Dan aku merasa tidak pantas apakah wanita secantik ini mau denganku?.",
+    photo: "foto7.jpg"
+  },
+  {
+    title: "Hari yang kita jalani",
+    caption: "Dari semua rasa pesimis ku, rasa tidak percaya diriku. Akhirnya aku bisa mendapatkan mu sebagai wanita yang ingin dan selalu ku sayangi setiap hari untuk selamanya. Namunnn...",
+    photo: "foto5.jpg"
+  },
+  {
+    title: "Sad Ending untuk film ini",
+    caption: "Ternyata kita berdua tidak selalu bisa untuk menghadapi badai yang datang terus menerus, tidak bisa untuk saling mengerti satu sama lain, tidak bisa memberikan kepuasan antar satu sama lain. Tapi aku berharap di hubunganmu selanjutnya bersama laki laki lain nantinya aku cuman bisa  berharap kejadian seperti ini tidak terjadi lagi dengannya.",
+    photo: "foto4.jpg"
+  },
+  {
+    title: "Sampailah di penghujung",
+    caption: "Mungkin ini kenangan terakhir yang bisa ku beri kepadamu, mohon maaf tidak berkesan tapi semoga kamu tahu bagaimana perasaan ku sampai detik ini sama kamu.",
+    photo: "foto2.jpg"
+  }
+];
+
+/* Ganti pesan penutup di sini kalau mau */
+document.getElementById("finalMessage").textContent =
+  "Terima kasih untuk setiap waktu yang pernah kita punya. Aku menyimpan semuanya dengan baik, dan aku harap kamu selalu baik-baik saja, di manapun langkahmu nanti. Aku akan selalu menyebutmu dalam doa ku. Sekali lagi terima kasih atas semua  usaha dan sabar mu selama ini bersamaku, untuk membuat dirimmu lebih bahagia lagi mungkin aku hanya bisa berjanji untuk tidak pernah kembali lagi,tapi yang harus selalu kamu tahu. AKU SAYANG SAMA KAMU";
+
+/* =========================================================
+   ============ TIDAK PERLU DIUBAH DI BAWAH INI =============
+   ========================================================= */
+
+let current = 0;
+const screens = { cover: document.getElementById("cover"), page: document.getElementById("pageScreen"), final: document.getElementById("finalScreen") };
+const audio = document.getElementById("audioPlayer");
+const playBtn = document.getElementById("playBtn");
+const dotsWrap = document.getElementById("dots");
+
+function buildDots(){
+  dotsWrap.innerHTML = "";
+  pages.forEach((_, i) => {
+    const d = document.createElement("span");
+    d.className = "dot" + (i === current ? " on" : "");
+    dotsWrap.appendChild(d);
+  });
+}
+
+function showScreen(name){
+  Object.values(screens).forEach(s => s.classList.remove("active"));
+  screens[name].classList.add("active");
+}
+
+function loadPage(i){
+  const p = pages[i];
+  const img = document.getElementById("pagePhoto");
+  img.style.opacity = 0;
+  setTimeout(() => { img.src = p.photo; img.style.opacity = 1; }, 180);
+
+  document.getElementById("pageTitle").textContent = p.title;
+  document.getElementById("pageCaption").textContent = p.caption;
+  buildDots();
+}
+
+/* Siapkan lagu global sekali di awal, dan ia terus main tanpa
+   restart selama berpindah halaman. */
+if(backgroundSong.song){
+  document.getElementById("songLabel").textContent = backgroundSong.songLabel || "Lagu";
+  audio.src = backgroundSong.song;
+} else {
+  document.getElementById("songRow").style.display = "none";
+}
+
+document.getElementById("startBtn").addEventListener("click", () => {
+  showScreen("page");
+  loadPage(current);
+  if(backgroundSong.song){
+    audio.play().catch(() => {});
+    playBtn.textContent = "❚❚";
+  }
+});
+
+document.getElementById("nextBtn").addEventListener("click", () => {
+  current++;
+  if(current >= pages.length){
+    audio.pause();
+    showScreen("final");
+  } else {
+    loadPage(current);
+  }
+});
+
+playBtn.addEventListener("click", () => {
+  if(audio.paused){ audio.play(); playBtn.textContent = "❚❚"; }
+  else { audio.pause(); playBtn.textContent = "▶"; }
+});
+
+/* ---------- animasi partikel lembut di background ---------- */
+const canvas = document.getElementById("bgCanvas");
+const ctx = canvas.getContext("2d");
+let W, H, particles = [];
+
+function resize(){
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resize);
+resize();
+
+function makeParticles(){
+  particles = [];
+  const count = Math.floor(W / 22);
+  for(let i = 0; i < count; i++){
+    particles.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.6 + 0.4,
+      speed: Math.random() * 0.25 + 0.05,
+      drift: Math.random() * 0.4 - 0.2,
+      alpha: Math.random() * 0.5 + 0.15
+    });
+  }
+}
+makeParticles();
+window.addEventListener("resize", makeParticles);
+
+function tick(){
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(232, 184, 109, ${p.alpha})`;
+    ctx.fill();
+    p.y -= p.speed;
+    p.x += p.drift;
+    if(p.y < -10){ p.y = H + 10; p.x = Math.random() * W; }
+  });
+  requestAnimationFrame(tick);
+}
+tick();
+</script>
+
+<style>
+:root{
+  --navy: #1c1836;
+  --navy-2: #2a2452;
+  --gold: #e8b86d;
+  --pink: #e9a5b6;
+  --cream: #f6efe4;
+  --cream-dim: #cfc7dc;
+}
+
+*{ box-sizing: border-box; }
+
+html, body{
+  margin: 0;
+  height: 100%;
+  background: radial-gradient(ellipse at 50% -10%, var(--navy-2), var(--navy) 60%);
+  color: var(--cream);
+  font-family: 'Jost', sans-serif;
+  overflow: hidden;
+}
+
+#bgCanvas{
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.screen{
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  z-index: 1;
+  padding: 32px;
+  text-align: center;
+}
+.screen.active{ display: flex; }
+
+.eyebrow{
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: var(--gold);
+  margin-bottom: 18px;
+}
+
+.cover-title{
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 500;
+  font-size: clamp(48px, 9vw, 92px);
+  line-height: 1.02;
+  margin: 0 0 20px;
+  color: var(--cream);
+}
+
+.final-title{ color: var(--pink); }
+
+.cover-sub{
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--cream-dim);
+  max-width: 420px;
+  margin: 0 auto 40px;
+}
+
+.btn-ghost{
+  background: transparent;
+  border: 1px solid rgba(246,239,228,0.35);
+  color: var(--cream);
+  padding: 14px 28px;
+  border-radius: 999px;
+  font-family: 'Jost', sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all .25s ease;
+}
+.btn-ghost:hover{ background: rgba(246,239,228,0.08); border-color: var(--gold); }
+
+.btn-solid{
+  background: var(--gold);
+  color: var(--navy);
+  border: none;
+  padding: 13px 26px;
+  border-radius: 999px;
+  font-family: 'Jost', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: transform .2s ease;
+}
+.btn-solid:hover{ transform: translateY(-2px); }
+
+.page-frame{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 48px;
+  max-width: 880px;
+}
+
+.polaroid{
+  position: relative;
+  background: #fdfaf3;
+  padding: 14px 14px 40px;
+  border-radius: 4px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.45);
+  transform: rotate(-2.5deg);
+  width: min(300px, 70vw);
+}
+.polaroid img{
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  display: block;
+  background: linear-gradient(135deg, #3a3266, #574a8f);
+  transition: opacity .3s ease;
+}
+.tape{
+  position: absolute;
+  width: 60px;
+  height: 22px;
+  background: rgba(232,184,109,0.55);
+  top: -10px;
+}
+.tape-left{ left: 10px; transform: rotate(-8deg); }
+.tape-right{ right: 10px; transform: rotate(8deg); }
+
+.page-text{
+  max-width: 380px;
+  text-align: left;
+}
+.page-title{
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 26px;
+  color: var(--gold);
+  margin: 0 0 14px;
+}
+.page-caption{
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--cream-dim);
+  margin: 0 0 22px;
+}
+
+.song-row{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.play-btn{
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(246,239,228,0.35);
+  background: transparent;
+  color: var(--cream);
+  cursor: pointer;
+  font-size: 13px;
+}
+.song-label{
+  font-size: 13px;
+  color: var(--cream-dim);
+  letter-spacing: 0.02em;
+}
+
+.nav-row{
+  position: absolute;
+  bottom: 40px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+.dots{ display: flex; gap: 8px; }
+.dot{
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(246,239,228,0.25);
+}
+.dot.on{ background: var(--gold); }
+
+.final-message{
+  font-weight: 300;
+  font-size: 17px;
+  line-height: 1.9;
+  color: var(--cream-dim);
+  max-width: 480px;
+  margin: 0 auto 24px;
+}
+.final-signoff{
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 20px;
+  color: var(--pink);
+}
+
+@media (max-width: 640px){
+  .page-frame{ flex-direction: column; gap: 28px; }
+  .page-text{ text-align: center; }
+  .song-row{ justify-content: center; }
+}
+</style>
+</body>
+</html>
